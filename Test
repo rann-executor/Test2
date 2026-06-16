@@ -1,0 +1,189 @@
+--[[
+🫟 RANN HUB | Grow a Garden 2
+🔗 Ambil Kunci: https://get-key-by-rann.netlify.app
+⏱️ Kunci berlaku 24 jam untuk pengguna
+🔄 Bisa Buka / Tutup Panel
+✅ Kompatibel Delta Executor
+]]
+
+loadstring([[
+-- KONFIGURASI
+local GET_KEY_LINK = "https://get-key-by-rann.netlify.app"
+local WAKTU_KADALUARSA = 86400 -- 24 jam dalam detik
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local DataStore = game:GetService("DataStoreService"):GetDataStore("RANN_GARDEN_KEY")
+
+-- GUI MASUK KUNCI
+local KeyGui = Instance.new("ScreenGui")
+KeyGui.Name = "RANN_KeySystem"
+KeyGui.ResetOnSpawn = false
+KeyGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+KeyGui.Parent = game:GetService("CoreGui")
+
+local MainFrame = Instance.new("Frame", KeyGui)
+MainFrame.Size = UDim2.new(0, 340, 0, 240)
+MainFrame.Position = UDim2.new(0.5, -170, 0.5, -120)
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 14, 23)
+MainFrame.BorderSizePixel = 0
+
+local Title = Instance.new("TextLabel", MainFrame)
+Title.Size = UDim2.new(1, 0, 0, 45)
+Title.BackgroundColor3 = Color3.fromRGB(18, 24, 38)
+Title.Text = "🫟 RANN EXECUTOR"
+Title.TextColor3 = Color3.fromRGB(96, 165, 250)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+
+local Info = Instance.new("TextLabel", MainFrame)
+Info.Size = UDim2.new(0.9, 0, 0, 30)
+Info.Position = UDim2.new(0.05, 0, 0.22, 0)
+Info.BackgroundTransparency = 1
+Info.Text = "Ambil kunci lewat tombol di bawah"
+Info.TextColor3 = Color3.fromRGB(148, 163, 184)
+Info.Font = Enum.Font.Gotham
+Info.TextSize = 14
+
+local LinkBtn = Instance.new("TextButton", MainFrame)
+LinkBtn.Size = UDim2.new(0.9, 0, 0, 40)
+LinkBtn.Position = UDim2.new(0.05, 0, 0.38, 0)
+LinkBtn.BackgroundColor3 = Color3.fromRGB(37, 99, 235)
+LinkBtn.Text = "🔗 BUKA HALAMAN AMBIL KUNCI"
+LinkBtn.TextColor3 = Color3.new(1,1,1)
+LinkBtn.Font = Enum.Font.GothamBold
+LinkBtn.TextSize = 15
+
+local InputKey = Instance.new("TextBox", MainFrame)
+InputKey.Size = UDim2.new(0.9, 0, 0, 42)
+InputKey.Position = UDim2.new(0.05, 0, 0.60, 0)
+InputKey.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
+InputKey.TextColor3 = Color3.new(1,1,1)
+InputKey.PlaceholderText = "Contoh: RANN-ABC123"
+InputKey.Font = Enum.Font.Gotham
+InputKey.TextSize = 16
+InputKey.ClearTextOnFocus = false
+
+local VerifyBtn = Instance.new("TextButton", MainFrame)
+VerifyBtn.Size = UDim2.new(0.9, 0, 0, 42)
+VerifyBtn.Position = UDim2.new(0.05, 0, 0.82, 0)
+VerifyBtn.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+VerifyBtn.Text = "✅ VERIFIKASI"
+VerifyBtn.TextColor3 = Color3.new(1,1,1)
+VerifyBtn.Font = Enum.Font.GothamBold
+VerifyBtn.TextSize = 16
+
+-- FUNGSI CEK KUNCI
+local function CekKunci(kunci)
+    kunci = kunci:upper()
+    if not kunci:match("^RANN%-[A-Z0-9]{6}$") then
+        return false, "Format salah! Ambil di situs resmi"
+    end
+    local data = DataStore:GetAsync("User_"..LocalPlayer.UserId) or {}
+    if data.Kunci == kunci and os.time() < data.Kadaluarsa then
+        return true, "Kunci aktif | Sisa: "..math.floor((data.Kadaluarsa - os.time())/3600).." jam"
+    end
+    data.Kunci = kunci
+    data.Kadaluarsa = os.time() + WAKTU_KADALUARSA
+    DataStore:SetAsync("User_"..LocalPlayer.UserId, data)
+    return true, "Kunci diterima | Berlaku 24 jam"
+end
+
+-- SALIN LINK GET KEY
+LinkBtn.MouseButton1Click:Connect(function()
+    setclipboard(GET_KEY_LINK)
+    InputKey.Text = "✅ Link sudah disalin ke papan klip"
+    task.wait(2)
+    InputKey.Text = ""
+end)
+
+-- BUKA PANEL UTAMA
+local function BukaHub()
+    KeyGui:Destroy()
+    local HubGui = Instance.new("ScreenGui")
+    HubGui.Name = "RANN_Garden_Hub"
+    HubGui.ResetOnSpawn = false
+    HubGui.Parent = game:GetService("CoreGui")
+
+    local HubFrame = Instance.new("Frame", HubGui)
+    HubFrame.Size = UDim2.new(0, 280, 0, 360)
+    HubFrame.Position = UDim2.new(0.02, 0, 0.1, 0)
+    HubFrame.BackgroundColor3 = Color3.fromRGB(10, 14, 23)
+    HubFrame.BorderSizePixel = 0
+    HubFrame.Active = true
+    HubFrame.Draggable = true
+
+    local Header = Instance.new("Frame", HubFrame)
+    Header.Size = UDim2.new(1, 0, 0, 45)
+    Header.BackgroundColor3 = Color3.fromRGB(18, 24, 38)
+
+    local Judul = Instance.new("TextLabel", Header)
+    Judul.Size = UDim2.new(1, -45, 1, 0)
+    Judul.BackgroundTransparency = 1
+    Judul.Text = "🌱 GROW A GARDEN 2"
+    Judul.TextColor3 = Color3.fromRGB(96, 165, 250)
+    Judul.Font = Enum.Font.GothamBold
+    Judul.TextSize = 18
+
+    local TombolTutup = Instance.new("TextButton", Header)
+    TombolTutup.Size = UDim2.new(0, 45, 0, 45)
+    TombolTutup.Position = UDim2.new(1, -45, 0, 0)
+    TombolTutup.BackgroundColor3 = Color3.fromRGB(220, 38, 38)
+    TombolTutup.Text = "❌"
+    TombolTutup.TextColor3 = Color3.new(1,1,1)
+    TombolTutup.Font = Enum.Font.GothamBold
+
+    local Terbuka = true
+    TombolTutup.MouseButton1Click:Connect(function()
+        Terbuka = not Terbuka
+        HubFrame.Visible = Terbuka
+        TombolTutup.Text = Terbuka and "❌" or "➕"
+        TombolTutup.BackgroundColor3 = Terbuka and Color3.fromRGB(220, 38, 38) or Color3.fromRGB(34, 197, 94)
+    end)
+
+    local Konten = Instance.new("Frame", HubFrame)
+    Konten.Size = UDim2.new(1, -10, 1, -55)
+    Konten.Position = UDim2.new(0, 5, 0, 50)
+    Konten.BackgroundTransparency = 1
+
+    -- DAFTAR FITUR
+    local Fitur = {
+        {"🌾 Panen Otomatis", false},
+        {"💧 Siram Tanaman Otomatis", false},
+        {"⚡ Pertumbuhan Cepat", false},
+        {"💰 Uang Lebih Banyak", false},
+        {"🚫 Anti Hama & Gulma", false},
+        {"🎁 Ambil Hadiah Otomatis", false}
+    }
+
+    for i, v in ipairs(Fitur) do
+        local btn = Instance.new("TextButton", Konten)
+        btn.Size = UDim2.new(1, 0, 0, 42)
+        btn.Position = UDim2.new(0, 0, 0, (i-1)*45)
+        btn.BackgroundColor3 = Color3.fromRGB(18, 24, 38)
+        btn.Text = v[1]
+        btn.TextColor3 = Color3.fromRGB(226, 232, 240)
+        btn.Font = Enum.Font.Gotham
+        btn.TextSize = 15
+
+        btn.MouseButton1Click:Connect(function()
+            v[2] = not v[2]
+            btn.Text = v[2] and "✅ "..v[1]:sub(3) or "❌ "..v[1]:sub(3)
+            btn.BackgroundColor3 = v[2] and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(18, 24, 38)
+            -- Masukkan kode fungsi fitur di sini
+        end)
+    end
+end
+
+-- JALANKAN VERIFIKASI
+VerifyBtn.MouseButton1Click:Connect(function()
+    local ok, pesan = CekKunci(InputKey.Text)
+    InputKey.Text = pesan
+    if ok then
+        task.wait(1.5)
+        BukaHub()
+    else
+        task.wait(2)
+        InputKey.Text = ""
+    end
+end)
+]])()
